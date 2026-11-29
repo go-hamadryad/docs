@@ -46,7 +46,7 @@ cascade:
 params:
   docs:
     version: "main"
-  description: "go-hamadryad: hamadryad, a planned drop-in substitute for spf13/cobra whose command tree is built at compile time. Status: design."
+  description: "go-hamadryad: hamadryad, a planned drop-in substitute for spf13/cobra whose command tree is built at compile time. Status: v0.1.0 ships the pflag flag layer."
   navbar:
     displayTitle: true
     displayLogo: false
