@@ -1,0 +1,64 @@
+# go-hamadryad documentation — Hugo + Hextra, built like go-fleettools/docs.
+#
+# Each documentation version is a separate build under
+# https://go-hamadryad.github.io/docs/<version>/, where <version> is the minor
+# version of the code the pages describe, or "main" while no release is tagged.
+baseURL: "https://go-hamadryad.github.io/docs/main/"
+title: "go-hamadryad docs"
+
+# themes/hextra is the tannevaled/hextra fork, pinned at a release tag as a
+# submodule.
+theme: hextra
+
+defaultContentLanguage: en
+defaultContentLanguageInSubdir: false
+
+languages:
+  en:
+    label: "English"
+    contentDir: content/en
+    weight: 1
+
+enableRobotsTXT: true
+enableGitInfo: true
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+    parser:
+      attribute:
+        title: true
+        block: true
+  highlight:
+    noClasses: false
+
+# ⛔ The content is NOT under content/en/docs: this site is served AT /docs/.
+# Hextra picks its documentation layout from the section being called "docs",
+# so the type is cascaded instead. "target", not "_target" (deprecated in Hugo
+# 0.156); the build runs with --panicOnWarning.
+cascade:
+  - target:
+      path: "/**"
+    params:
+      type: docs
+
+params:
+  docs:
+    version: "main"
+  description: "go-hamadryad: hamadryad, a planned drop-in substitute for spf13/cobra whose command tree is built at compile time. Status: design."
+  navbar:
+    displayTitle: true
+    displayLogo: false
+  theme:
+    default: system
+    displayToggle: true
+  footer:
+    enable: true
+    displayCopyright: false
+    displayPoweredBy: false
+  page:
+    width: normal
+  editURL:
+    enable: true
+    base: "https://github.com/go-hamadryad/docs/edit/main/content/en"
