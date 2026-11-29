@@ -8,7 +8,7 @@ weight: 40
 | | |
 | --- | --- |
 | Library code | `pflag`, a port of spf13/pflag v1.1.0; the cobra core does not exist yet |
-| Latest release | [v0.1.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.1.0) |
+| Latest release | [v0.1.1](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.1.1) |
 | Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag`) |
 | Licence | BSD-3-Clause, as the fleet's default |
 
@@ -23,21 +23,23 @@ weight: 40
   functions, and the cobra core (commands and the compile-time tree).
 - **One deliberate difference**: `stringToInt` and `stringToInt64` print their pairs
   in sorted key order; upstream prints them in random map order.
-- **`Flag.DefValue` is formatted at first use**, not at registration. Registration
-  allocations, measured with `testing.AllocsPerRun` (a whole run is `NewFlagSet` plus
-  one definer):
+- **`Flag.DefValue` of the scalar types is formatted at first use, with no visible
+  difference** (v0.1.1; v0.1.0 formatted it from the variable and differed from upstream
+  when a variable was written, or shared by two flags, before help). The flag keeps the
+  default value the definer gave, typed, and the text is the one upstream shows in every
+  case. Registration allocations, measured with `testing.AllocsPerRun` (a whole run is
+  `NewFlagSet` plus one definer):
 
-  | definer | before | after |
+  | definer | eager | scalar defaults lazy |
   | --- | --- | --- |
   | `Int`, `Int64`, `Float64`, `Duration` | 5 | 4 |
-  | `StringSlice` | 8 | 6 |
-  | `IntSlice` | 9 | 6 |
-  | `StringToString` | 12 | 8 |
   | `String`, `Bool` | 4 | 4 |
+  | `StringSlice` | 8 | 8 |
+  | `IntSlice` | 9 | 9 |
+  | `StringToString` | 12 | 12 |
 
-  The default text is the value's text at the first `Lookup`, `VisitAll`, `Set` or
-  `Parse`: write to a flag's variable only after defining it, and give two flags two
-  variables.
+  Slices, maps and custom `Value`s are formatted at definition, as upstream does, because
+  their text can depend on state the caller writes.
 - **A differential oracle**: the `oracle/` module holds upstream pflag v1.1.0
   verbatim, and the same argument vectors run through both; getters, values, errors
   and usage text are compared.
