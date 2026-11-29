@@ -3,17 +3,50 @@ title: "Status"
 weight: 40
 ---
 
-# Status: design {#status}
+# Status: v0.1.0, the flag layer {#status}
 
 | | |
 | --- | --- |
-| Library code | none yet |
-| Design | a study of the library is under way |
-| Releases | none |
-| Module path (planned) | `github.com/go-hamadryad/hamadryad` |
+| Library code | `pflag`, a port of spf13/pflag v1.1.0; the cobra core does not exist yet |
+| Latest release | [v0.1.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.1.0) |
+| Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag`) |
 | Licence | BSD-3-Clause, as the fleet's default |
 
-The [hamadryad repository](https://github.com/go-hamadryad/hamadryad) holds a
-README, a licence, a CI skeleton and a `doc.go`, and nothing else. What the
-overview says about a pre-built command tree is the intent of the project; this page
-will say when any of it exists.
+## What v0.1.0 contains {#v0-1-0}
+
+- **`pflag`**: `FlagSet`, `Flag`, `Value`, parsing, usage output and normalized names,
+  with the bool, string, int, count, duration, `func` and `boolfunc` flags; string
+  slices and arrays; int8 to int64, uint to uint64, float32 and float64; slices of
+  int, int32, int64, uint, float32, float64, duration and bool; and the maps
+  `stringToInt`, `stringToInt64` and `stringToString`.
+- **Not in it**: the IP, text and bytes types, the package-level `CommandLine`
+  functions, and the cobra core (commands and the compile-time tree).
+- **One deliberate difference**: `stringToInt` and `stringToInt64` print their pairs
+  in sorted key order; upstream prints them in random map order.
+- **`Flag.DefValue` is formatted at first use**, not at registration. Registration
+  allocations, measured with `testing.AllocsPerRun` (a whole run is `NewFlagSet` plus
+  one definer):
+
+  | definer | before | after |
+  | --- | --- | --- |
+  | `Int`, `Int64`, `Float64`, `Duration` | 5 | 4 |
+  | `StringSlice` | 8 | 6 |
+  | `IntSlice` | 9 | 6 |
+  | `StringToString` | 12 | 8 |
+  | `String`, `Bool` | 4 | 4 |
+
+  The default text is the value's text at the first `Lookup`, `VisitAll`, `Set` or
+  `Parse`: write to a flag's variable only after defining it, and give two flags two
+  variables.
+- **A differential oracle**: the `oracle/` module holds upstream pflag v1.1.0
+  verbatim, and the same argument vectors run through both; getters, values, errors
+  and usage text are compared.
+- **Start-up harness**: `tools/clistart`, with the `apiuse` census of cobra and pflag
+  symbol use.
+
+No start-up speed-up is claimed: that measurement is still to be taken from CI
+baseline runs.
+
+The [hamadryad repository](https://github.com/go-hamadryad/hamadryad) is where the
+code lives. What the overview says about a pre-built command tree is still the
+intent of the project; this page will say when any of it exists.
