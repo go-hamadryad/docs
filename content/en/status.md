@@ -3,14 +3,51 @@ title: "Status"
 weight: 40
 ---
 
-# Status: v0.2.0, the flag layer and a first cobra core {#status}
+# Status: v0.3.0, pre-built help and usage text {#status}
 
 | | |
 | --- | --- |
-| Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it; the compile-time tree does not exist yet |
-| Latest release | [v0.2.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.2.0) |
+| Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`; only the help and usage text is pre-built, the compile-time tree does not exist yet |
+| Latest release | [v0.3.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.3.0) |
 | Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag` and `.../cobra`) |
 | Licence | BSD-3-Clause, as the fleet's default; the `cobra` files keep their Apache-2.0 headers and `cobra/NOTICE` |
+
+## What v0.3.0 adds {#v0-3-0}
+
+**`hamadryad gen [DIR]`** pre-renders the **help and usage text** of a CLI and nothing
+else: the command tree is still built at run time, and completion and `--version` are
+not pre-built. Say so plainly: this is the first slice, not the compile-time tree.
+
+- **What it does.** It runs the CLI's own `RootCmd()` at generation time, renders the
+  default help and usage of every command, and writes them as immutable tables to
+  `zz_hamadryad_prebuilt.go`, next to a generated test, `zz_hamadryad_prebuilt_test.go`.
+  Run `go run github.com/go-hamadryad/hamadryad/cmd/hamadryad gen .` in the CLI's main
+  package; the CLI must be built against hamadryad's `cobra` (a `go.mod` `replace`).
+- **The `hamadryad` build tag.** Both generated files carry `//go:build hamadryad`. A
+  build without `-tags hamadryad`, or against upstream cobra, is unchanged; build with
+  `-tags hamadryad` to use the tables.
+- **Staleness is checked by signature, with a live fallback.** At run time each command
+  carries a 64-bit signature of everything the default help and usage functions read
+  (its text, its children as listed, its flags and their defaults). The table is used
+  only while the signature equals the recorded one; otherwise, and for a custom template
+  or function, or an unknown command, help renders live exactly as before. A stale table
+  can never print stale text, it only stops helping. The generated test also fails when
+  the tables differ from what `RootCmd()` renders, and when `--help` differs with the
+  tables on and off.
+- **Measured on the lz4c pilot** (CI run
+  [46495262879](https://github.com/go-hamadryad/hamadryad/actions/runs/46495262879), job
+  `start-up pilots (lz4c)`, one core, 400 interleaved rounds, medians, two blocks):
+
+  | cell | cobra | hamadryad | with tables | A/A twin |
+  | --- | --- | --- | --- | --- |
+  | `--help` | 1273 / 1264 µs | 1261 / 1265 µs | **1222 / 1220 µs** | 1214 / 1215 µs |
+  | `--version` | 1258 / 1256 µs | 1246 / 1261 µs | 1246 / 1246 µs | 1237 / 1240 µs |
+  | real run | 1267 / 1261 µs | 1267 / 1261 µs | 1257 / 1257 µs | 1255 / 1252 µs |
+
+  The A/A floor (the same code built twice) is about 15 µs, so only `--help`, about
+  40 µs faster than hamadryad, is a measured gain; `--version` and the real run are
+  within the floor, not faster. `RootCmd` plus `--help` allocates 119 times with
+  cobra, 100 with hamadryad and 52 with tables.
 
 ## What v0.2.0 adds {#v0-2-0}
 
@@ -64,9 +101,8 @@ weight: 40
 - **Start-up harness**: `tools/clistart`, with the `apiuse` census of cobra and pflag
   symbol use.
 
-No start-up speed-up is claimed: that measurement is still to be taken from CI
-baseline runs.
+No start-up speed-up was claimed by v0.1.0; v0.3.0 above has the first measurement.
 
 The [hamadryad repository](https://github.com/go-hamadryad/hamadryad) is where the
 code lives. What the overview says about a pre-built command tree is still the
-intent of the project; this page will say when any of it exists.
+intent of the project; only the help and usage text is pre-built so far.
