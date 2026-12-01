@@ -3,14 +3,53 @@ title: "Status"
 weight: 40
 ---
 
-# Status: v0.3.0, pre-built help and usage text {#status}
+# Status: v0.4.0, fewer start-up allocations {#status}
 
 | | |
 | --- | --- |
 | Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`; only the help and usage text is pre-built, the compile-time tree does not exist yet |
-| Latest release | [v0.3.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.3.0) |
+| Latest release | [v0.4.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.4.0) |
 | Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag` and `.../cobra`) |
 | Licence | BSD-3-Clause, as the fleet's default; the `cobra` files keep their Apache-2.0 headers and `cobra/NOTICE` |
+
+## What v0.4.0 adds {#v0-4-0}
+
+**Fewer allocations at start-up, no new API.** The four shell sub-commands of the
+`completion` command (bash, zsh, fish, powershell), with their flags and long texts,
+were built at every start-up and read by almost no run. They are now built on the first
+read of the children, so `Find`, help, `Commands()` and a tree walk see the same tree as
+before. `__complete`'s Use and Long are constants, and `AddCommand` and `RemoveCommand`
+take the command-path length without building the string.
+
+- **No write on read.** A first version cached `CommandPath`; a write on read makes
+  concurrent reads of one tree race, which upstream's do not, so the cache was removed.
+  The lazy children are built under a `sync.Once` per command. The `-race` test
+  `TestConcurrentReadsOfOneTreeDoNotRace` reads the path and the children of one executed
+  tree from 8 goroutines; it failed on the cached version.
+- **Allocations (exact), v0.3.0 to v0.4.0.**
+
+  | fwimg, `RootCmd` plus one run | v0.3.0 | v0.4.0 |
+  | --- | ---: | ---: |
+  | `--version` | 225 | 164 (-27 %) |
+  | `info` | 212 | 151 (-29 %) |
+  | `--help` | 536 | 515 |
+
+  In CI, `RootCmd` / `RootCmd`+`--help`: replystamp 25 / 161 to 24 / 103; lz4c
+  14 / 100 to 14 / 97.
+- **Wall time is within the A/A floor, not slower.** CI run
+  [46506608058](https://github.com/go-hamadryad/hamadryad/actions/runs/46506608058), one
+  core, 400 interleaved rounds, `--version` medians in µs, the last column being the same
+  v0.4.0 code built a second time:
+
+  | pilot | upstream cobra | v0.3.0 | v0.4.0 | v0.4.0 (A/A twin) |
+  | --- | ---: | ---: | ---: | ---: |
+  | fwimg | 1282 | 1253 | 1247 | 1241 |
+  | replystamp | 2112 | 2102 | 2086 | 2106 |
+  | lz4c | 1711 | 1671 | 1679 | 1675 |
+
+  v0.4.0 differs from v0.3.0 by -6, -16 and +8 µs, while the two builds of the same code
+  differ by up to 20 µs. The gain is the allocation count, which a larger host program
+  pays for in GC, not wall time.
 
 ## What v0.3.0 adds {#v0-3-0}
 
