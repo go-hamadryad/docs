@@ -3,14 +3,48 @@ title: "Status"
 weight: 40
 ---
 
-# Status: v0.4.0, fewer start-up allocations {#status}
+# Status: v0.4.1, fewer start-up allocations {#status}
 
 | | |
 | --- | --- |
 | Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`; only the help and usage text is pre-built, the compile-time tree does not exist yet |
-| Latest release | [v0.4.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.4.0) |
+| Latest release | [v0.4.1](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.4.1) |
 | Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag` and `.../cobra`) |
 | Licence | BSD-3-Clause, as the fleet's default; the `cobra` files keep their Apache-2.0 headers and `cobra/NOTICE` |
+
+## What v0.4.1 fixes {#v0-4-1}
+
+**Four drop-in fidelity defects of v0.4.0, no new API.** An adversarial review compared
+the lazily built completion shells with upstream cobra v1.10.2 and found four cases where
+they differed; each is now an oracle test against upstream.
+
+- `HasSubCommands` is false once every shell of the `completion` command is removed.
+- The command-group check runs on the `completion` command under completion.
+- Copying the `completion` command by value passes `go vet` copylocks. A copy taken before
+  the first read sees the four shells plus what was added to it, sorted on every call; a
+  copy taken after keeps its own list whatever the owner did since; after the owner's
+  `ResetCommands`, a copy taken before still reads the shells and the owner stays empty.
+- Renaming the root before the first read no longer changes the shells'
+  `CommandPathPadding` (26, not 40).
+
+**Allocations (exact), fwimg, `RootCmd` plus one run.** The fixes cost one to two
+allocations per command.
+
+| fwimg | v0.3.0 | v0.4.0 | v0.4.1 |
+| --- | ---: | ---: | ---: |
+| build (`RootCmd`) | 113 | 111 | 111 |
+| `--version` | 225 | 164 | 165 |
+| `info` | 212 | 151 | 152 |
+| `--help` | 536 | 515 | 517 |
+
+**Wall time is within the A/A floor.** CI run
+[46658249464](https://github.com/go-hamadryad/hamadryad/actions/runs/46658249464), fwimg
+`--version` medians in µs: v0.3.0 build 1945, v0.4.1 1917, pre-built 1924; the A/A twin
+differs by 42 µs.
+
+**One race remains.** Copying the `completion` command by value while another goroutine
+makes its first read is a data race, because the first read builds the shells
+([#22](https://github.com/go-hamadryad/hamadryad/issues/22)).
 
 ## What v0.4.0 adds {#v0-4-0}
 
@@ -21,7 +55,8 @@ read of the children, so `Find`, help, `Commands()` and a tree walk see the same
 before. `__complete`'s Use and Long are constants, and `AddCommand` and `RemoveCommand`
 take the command-path length without building the string.
 
-- **No write on read.** A first version cached `CommandPath`; a write on read makes
+- **Concurrent reads are race-free** (but see v0.4.1, #22, for a by-value copy during the
+  first read). A first version cached `CommandPath`; a write on read makes
   concurrent reads of one tree race, which upstream's do not, so the cache was removed.
   The lazy children are built under a `sync.Once` per command. The `-race` test
   `TestConcurrentReadsOfOneTreeDoNotRace` reads the path and the children of one executed
