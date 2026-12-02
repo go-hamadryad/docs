@@ -3,14 +3,36 @@ title: "Status"
 weight: 40
 ---
 
-# Status: v0.4.2, fewer start-up allocations {#status}
+# Status: v0.4.3, fewer start-up allocations {#status}
 
 | | |
 | --- | --- |
 | Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`; only the help and usage text is pre-built, the compile-time tree does not exist yet |
-| Latest release | [v0.4.2](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.4.2) |
+| Latest release | [v0.4.3](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.4.3) |
 | Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag` and `.../cobra`) |
 | Licence | BSD-3-Clause, as the fleet's default; the `cobra` files keep their Apache-2.0 headers and `cobra/NOTICE` |
+
+## What v0.4.3 fixes {#v0-4-3}
+
+**The last 2 sequences that still differed from upstream in v0.4.2; no new API.**
+
+`RemoveCommand` now builds a new list from empty on every call, as upstream does, even
+when nothing is removed
+([#26](https://github.com/go-hamadryad/hamadryad/pull/26)). Before, a by-value copy
+could keep sharing its original's children array: the copy's `AddCommand` overwrote the
+original's new child, and the original's in-place sort reordered the copy. The same
+adversarial comparison finds 0 differing sequences of up to five operations.
+
+The old fast path kept the list where upstream builds a new one, which made start-up
+cheaper than upstream's. Counted with `testing.AllocsPerRun`, for a root with n
+children and one `Execute`:
+
+| n children | v0.4.2 | v0.4.3 |
+| ---: | ---: | ---: |
+| 0 | 23 | 22 |
+| 1 | 36 | 38 |
+| 3 | 39 | 41 |
+| 5 | 41 | 42 |
 
 ## What v0.4.2 fixes {#v0-4-2}
 
@@ -33,7 +55,7 @@ weight: 40
 Two adversarial reviews compared every sequence of up to four operations on the
 `completion` command and its copies with upstream. 767 sequences differed on v0.4.1
 and 2 on v0.4.2; neither of the 2 is new in v0.4.2, and both come from `RemoveCommand`
-(spare capacity shared with a by-value copy). Start-ups that never read the
+(spare capacity shared with a by-value copy), fixed in v0.4.3. Start-ups that never read the
 `completion` command's children run the same code as in v0.4.1; the first read of the
 shells allocates one more four-pointer slice, and later reads allocate nothing.
 
