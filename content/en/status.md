@@ -3,14 +3,39 @@ title: "Status"
 weight: 40
 ---
 
-# Status: v0.4.1, fewer start-up allocations {#status}
+# Status: v0.4.2, fewer start-up allocations {#status}
 
 | | |
 | --- | --- |
 | Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`; only the help and usage text is pre-built, the compile-time tree does not exist yet |
-| Latest release | [v0.4.1](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.4.1) |
+| Latest release | [v0.4.2](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.4.2) |
 | Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag` and `.../cobra`) |
 | Licence | BSD-3-Clause, as the fleet's default; the `cobra` files keep their Apache-2.0 headers and `cobra/NOTICE` |
+
+## What v0.4.2 fixes {#v0-4-2}
+
+**The copy race of v0.4.0, and two fidelity gaps that v0.4.1 also had; no new API.**
+
+- **A by-value copy of the `completion` command no longer races with its first read**
+  ([#22](https://github.com/go-hamadryad/hamadryad/issues/22)). The first read of the
+  shells used to add them to the `completion` command itself. It now builds them into
+  the lazy state only, and the padding lengths are written on the `completion` command
+  when it is set up, at the same point as upstream's `AddCommand` wrote them. No read
+  writes a `Command`. The `-race` test `TestCopyDuringFirstReadDoesNotRace` reported 6
+  races on v0.4.1 and passes on v0.4.2.
+- **Padding after `ResetCommands`** of the `completion` command, before or after its
+  first read, matches upstream. A help topic added afterwards is padded to 25 columns,
+  as upstream's is, not 12.
+- **The order of the shells** follows upstream when `EnableCommandSorting` is toggled
+  and the command is copied: insertion order for walks such as `DebugFlags` until a
+  sorted read, then sorted for everyone, copies included.
+
+Two adversarial reviews compared every sequence of up to four operations on the
+`completion` command and its copies with upstream. 767 sequences differed on v0.4.1
+and 2 on v0.4.2; neither of the 2 is new in v0.4.2, and both come from `RemoveCommand`
+(spare capacity shared with a by-value copy). Start-ups that never read the
+`completion` command's children run the same code as in v0.4.1; the first read of the
+shells allocates one more four-pointer slice, and later reads allocate nothing.
 
 ## What v0.4.1 fixes {#v0-4-1}
 
@@ -42,9 +67,9 @@ allocations per command.
 `--version` medians in µs: v0.3.0 build 1945, v0.4.1 1917, pre-built 1924; the A/A twin
 differs by 42 µs.
 
-**One race remains.** Copying the `completion` command by value while another goroutine
-makes its first read is a data race, because the first read builds the shells
-([#22](https://github.com/go-hamadryad/hamadryad/issues/22)).
+**One race remained**, fixed in v0.4.2: copying the `completion` command by value while
+another goroutine made its first read was a data race, because the first read built the
+shells into it ([#22](https://github.com/go-hamadryad/hamadryad/issues/22)).
 
 ## What v0.4.0 adds {#v0-4-0}
 
@@ -55,8 +80,8 @@ read of the children, so `Find`, help, `Commands()` and a tree walk see the same
 before. `__complete`'s Use and Long are constants, and `AddCommand` and `RemoveCommand`
 take the command-path length without building the string.
 
-- **Concurrent reads are race-free** (but see v0.4.1, #22, for a by-value copy during the
-  first read). A first version cached `CommandPath`; a write on read makes
+- **Concurrent reads are race-free** (a by-value copy during the first read raced until
+  v0.4.2, #22). A first version cached `CommandPath`; a write on read makes
   concurrent reads of one tree race, which upstream's do not, so the cache was removed.
   The lazy children are built under a `sync.Once` per command. The `-race` test
   `TestConcurrentReadsOfOneTreeDoNotRace` reads the path and the children of one executed
