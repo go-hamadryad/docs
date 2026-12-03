@@ -3,14 +3,54 @@ title: "Status"
 weight: 40
 ---
 
-# Status: v0.4.3, fewer start-up allocations {#status}
+# Status: v0.5.1, fewer start-up allocations {#status}
+
+**The purpose is faster start-up of cobra programs.** Hooks and CI tools start thousands
+of times, so what a cobra program builds before it runs your code is paid thousands of
+times.
 
 | | |
 | --- | --- |
 | Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`; only the help and usage text is pre-built, the compile-time tree does not exist yet |
-| Latest release | [v0.4.3](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.4.3) |
+| Latest release | [v0.5.1](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.5.1) |
 | Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag` and `.../cobra`) |
 | Licence | BSD-3-Clause, as the fleet's default; the `cobra` files keep their Apache-2.0 headers and `cobra/NOTICE` |
+
+## What v0.5.1 adds {#v0-5-1}
+
+**The default `__complete` and `completion` commands are not built when argv cannot
+reach them** ([#32](https://github.com/go-hamadryad/hamadryad/pull/32)); no new API.
+Counted with `testing.AllocsPerRun`, `RootCmd` plus one run:
+
+| start-up | upstream cobra v1.10.2 | v0.4.3 | v0.5.1 |
+| --- | ---: | ---: | ---: |
+| fwimg-shaped `--version` | 228 | 133 | 127 |
+| `--help` | 691 | 511 | 505 |
+| `info x` | 232 | 140 | 131 |
+| replystamp-shaped hook | 125 | 53 | 46 |
+
+83,200 two-`Execute` sequences compared with upstream are all identical. **Wall time was
+not measured** (the machine load was too high), so no speed-up is claimed, only fewer
+allocations.
+
+## What v0.5.0 adds {#v0-5-0}
+
+**pflag gains the IP, bytes, time and text types**
+([#31](https://github.com/go-hamadryad/hamadryad/pull/31)): `IP`, `IPSlice`, `IPMask`,
+`IPNet`, `IPNetSlice`, `BytesHex`, `BytesBase64`, `Time` and `TextVar`, with their
+`P`/`Var`/`VarP` forms, the `Get*` getters and `ParseIPv4Mask`, ported from spf13/pflag
+v1.1.0. They are checked against upstream by differential tests and a 200,000-pair
+differential fuzz, with 0 differences. Defining and parsing one flag of each type
+allocates 5 fewer than upstream (for example `IP` 12 to 7; exact `AllocsPerRun`, oracle
+`TestDesign5Allocs`).
+
+## Still missing {#missing}
+
+Tracked in [hamadryad#28](https://github.com/go-hamadryad/hamadryad/issues/28): the
+package-level `pflag.CommandLine` and std `flag` interop (step 2); `cobra/doc`, in
+review ([#29](https://github.com/go-hamadryad/hamadryad/pull/29)); the drop-in modules
+(step 4); the compile-time tree (step 5, design
+[#30](https://github.com/go-hamadryad/hamadryad/issues/30)).
 
 ## What v0.4.3 fixes {#v0-4-3}
 
