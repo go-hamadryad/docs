@@ -3,7 +3,7 @@ title: "Status"
 weight: 40
 ---
 
-# Status: v0.5.1, fewer start-up allocations {#status}
+# Status: v0.6.0, fewer start-up allocations {#status}
 
 **The purpose is faster start-up of cobra programs.** Hooks and CI tools start thousands
 of times, so what a cobra program builds before it runs your code is paid thousands of
@@ -12,9 +12,49 @@ times.
 | | |
 | --- | --- |
 | Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`; only the help and usage text is pre-built, the compile-time tree does not exist yet |
-| Latest release | [v0.5.1](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.5.1) |
+| Latest release | [v0.5.1](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.6.0), plus [cobra/doc/v0.1.0](https://github.com/go-hamadryad/hamadryad/releases/tag/cobra%2Fdoc%2Fv0.1.0) |
 | Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag` and `.../cobra`) |
 | Licence | BSD-3-Clause, as the fleet's default; the `cobra` files keep their Apache-2.0 headers and `cobra/NOTICE` |
+
+## What v0.6.0 adds {#v0-6-0}
+
+**`pflag.CommandLine` and every package-level function of pflag v1.1.0, and cobra merges
+`CommandLine` as upstream does** (step 2 of
+[#28](https://github.com/go-hamadryad/hamadryad/issues/28);
+[#35](https://github.com/go-hamadryad/hamadryad/pull/35)).
+
+- **The std `flag` bridge is a sub-package**, `github.com/go-hamadryad/hamadryad/pflag/goflag`:
+  `AddGoFlag`, `AddGoFlagSet`, `CopyToGoFlagSet`, `PFlagFromGoFlag` and
+  `ParseSkippedFlags`. `AddGoFlag`, `AddGoFlagSet` and `CopyToGoFlagSet` are functions
+  taking the `*pflag.FlagSet` first, not methods. Strict drop-in parity for the bridge is
+  planned with the drop-in modules (step 4).
+- **Why a sub-package.** Importing std `flag` in pflag cost every binary 2 allocations
+  before `main` (the `flag` package's init) and 53 KB. Now `pflag` and `cobra` never link
+  std `flag`, and a test gates it. A hook-shaped binary stays at 271 mallocs before
+  `main`, the same as v0.5.2, and grows by 80 B stripped.
+- **Start-up allocations are unchanged** from v0.5.1: hook 46, fwimg `--version` 127,
+  `--help` 505, `info x` 131 (upstream cobra 125, 228, 691, 232).
+
+**Pilot evidence.** fleettools v0.215.0 moved 11 of its hooks to hamadryad v0.5.1. Per
+hook start they make 35 to 78 allocations, against 54 to 163 with cobra; the full table
+is in
+[hamadryad#28](https://github.com/go-hamadryad/hamadryad/issues/28#issuecomment-7380918096).
+Wall time has not been measured yet.
+
+## What cobra/doc v0.1.0 adds {#cobra-doc}
+
+**A nested module, `github.com/go-hamadryad/hamadryad/cobra/doc`**, with the man,
+markdown, reST and yaml generators ([#29](https://github.com/go-hamadryad/hamadryad/pull/29)).
+Its output is byte-identical to upstream cobra v1.10.2 `doc`. CI also builds it the way a
+consumer does, without the `replace`. File names come from the command path, unsanitised,
+as upstream's do; the README says so.
+
+## What v0.5.2 fixes {#v0-5-2}
+
+**pflag help text prints `(default …)` exactly as upstream, case for case**, including
+when a program overwrites `Flag.DefValue`
+([#33](https://github.com/go-hamadryad/hamadryad/pull/33)). The per-type allocation test
+now subtracts the shared define-and-parse cost.
 
 ## What v0.5.1 adds {#v0-5-1}
 
@@ -47,10 +87,8 @@ allocates 5 fewer than upstream (for example `IP` 12 to 7; exact `AllocsPerRun`,
 ## Still missing {#missing}
 
 Tracked in [hamadryad#28](https://github.com/go-hamadryad/hamadryad/issues/28): the
-package-level `pflag.CommandLine` and std `flag` interop (step 2); `cobra/doc`, in
-review ([#29](https://github.com/go-hamadryad/hamadryad/pull/29)); the drop-in modules
-(step 4); the compile-time tree (step 5, design
-[#30](https://github.com/go-hamadryad/hamadryad/issues/30)).
+drop-in modules (step 4); the compile-time tree (step 5, slices S1 and S2 and later;
+design [#30](https://github.com/go-hamadryad/hamadryad/issues/30)).
 
 ## What v0.4.3 fixes {#v0-4-3}
 
