@@ -40,7 +40,7 @@ replace github.com/spf13/pflag => github.com/go-hamadryad/hamadryad/dropin/pflag
   `AddGoFlagSet`, `CopyToGoFlagSet` and `ParseSkippedFlags`; a program or dependency
   that calls them does not compile against it.
 - **`dropin/pflag-bridge` has upstream's methods** and links std `flag`, which costs 2
-  allocations and about 53 KB before `main`. Point the second `replace` at it when you
+  allocations (128 B) at init and about 36 KB of binary (darwin/arm64). Point the second `replace` at it when you
   need the bridge.
 - **Replacing only cobra and keeping upstream pflag also works.**
 - **Allocations before `main`** (exact): upstream 1214, drop-in 1211. Most of that is
