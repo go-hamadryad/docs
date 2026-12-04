@@ -3,7 +3,7 @@ title: "Status"
 weight: 40
 ---
 
-# Status: v0.6.0, fewer start-up allocations {#status}
+# Status: v0.7.0, drop-in modules {#status}
 
 **The purpose is faster start-up of cobra programs.** Hooks and CI tools start thousands
 of times, so what a cobra program builds before it runs your code is paid thousands of
@@ -12,9 +12,60 @@ times.
 | | |
 | --- | --- |
 | Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`; only the help and usage text is pre-built, the compile-time tree does not exist yet |
-| Latest release | [v0.5.1](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.6.0), plus [cobra/doc/v0.1.0](https://github.com/go-hamadryad/hamadryad/releases/tag/cobra%2Fdoc%2Fv0.1.0) |
+| Latest release | [v0.7.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.7.0), plus the drop-in modules `dropin/cobra`, `dropin/pflag` and `dropin/pflag-bridge` (same version) and [cobra/doc/v0.1.0](https://github.com/go-hamadryad/hamadryad/releases/tag/cobra%2Fdoc%2Fv0.1.0) |
 | Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag` and `.../cobra`) |
 | Licence | BSD-3-Clause, as the fleet's default; the `cobra` files keep their Apache-2.0 headers and `cobra/NOTICE` |
+
+## What v0.7.0 adds {#v0-7-0}
+
+**The drop-in modules, step 4 of
+[#28](https://github.com/go-hamadryad/hamadryad/issues/28)**
+([#37](https://github.com/go-hamadryad/hamadryad/pull/37)). A program that imports
+`github.com/spf13/cobra`, `github.com/spf13/pflag` and `github.com/spf13/cobra/doc`
+switches to hamadryad by editing its `go.mod`, with no change to its code, **when it is
+built from its own checkout** (see [which route to use](#which-route): most programs
+should import hamadryad's own path instead). The modules
+are tagged `dropin/cobra/v0.7.0`, `dropin/pflag/v0.7.0` and `dropin/pflag-bridge/v0.7.0`,
+on the same commit as v0.7.0, and are verified on sum.golang.org.
+
+Keep your `require github.com/spf13/cobra v1.10.2` (pflag v1.0.9), add two `replace`
+lines with the same version on both, then run `go mod tidy`:
+
+```
+replace github.com/spf13/cobra => github.com/go-hamadryad/hamadryad/dropin/cobra v0.7.0
+replace github.com/spf13/pflag => github.com/go-hamadryad/hamadryad/dropin/pflag v0.7.0
+```
+
+- **`dropin/pflag` is lean.** It never links std `flag`, so it lacks `AddGoFlag`,
+  `AddGoFlagSet`, `CopyToGoFlagSet` and `ParseSkippedFlags`; a program or dependency
+  that calls them does not compile against it.
+- **`dropin/pflag-bridge` has upstream's methods** and links std `flag`, which costs 2
+  allocations (128 B) at init and about 36 KB of binary (darwin/arm64). Point the second `replace` at it when you
+  need the bridge.
+- **Replacing only cobra and keeping upstream pflag also works.**
+- **Allocations before `main`** (exact): upstream 1214, drop-in 1211. Most of that is
+  `cobra/doc`'s dependencies; cobra alone accounts for 246.
+- **Verified end to end** on 2026-12-04: `go mod tidy`, build and run through the
+  default `GOPROXY` and `GOSUMDB`.
+
+### Which route to use {#which-route}
+
+- **Import path, the default.** Import `github.com/go-hamadryad/hamadryad/cobra` and
+  `github.com/go-hamadryad/hamadryad/pflag` and `require github.com/go-hamadryad/hamadryad v0.7.0`,
+  with no `replace`. This is the only route for a program that its users install with
+  `go install …@latest` or any `go install module@version`: that command refuses a
+  module whose `go.mod` holds a `replace` directive. It rules the drop-in modules out for
+  most of the fleet's CLIs, fwimg included.
+- **Drop-in modules, the exception.** Use the `replace` lines only for a program built
+  from its own checkout whose dependencies themselves import `spf13/cobra` or
+  `spf13/pflag`, so that one `replace` switches the whole dependency graph.
+- **The drop-in modules cannot be imported under their own path**, because their
+  `go.mod` declares `github.com/spf13/cobra` (or `/pflag`): they only work as the right
+  side of a `replace`.
+
+If a checkout build is wanted but a `replace` cannot be committed, the design lists the
+options (an uncommitted `-modfile`, a `go.work`):
+[design/drop-in-modules.md](https://github.com/go-hamadryad/hamadryad/blob/main/design/drop-in-modules.md).
 
 ## What v0.6.0 adds {#v0-6-0}
 
@@ -27,7 +78,7 @@ times.
   `AddGoFlag`, `AddGoFlagSet`, `CopyToGoFlagSet`, `PFlagFromGoFlag` and
   `ParseSkippedFlags`. `AddGoFlag`, `AddGoFlagSet` and `CopyToGoFlagSet` are functions
   taking the `*pflag.FlagSet` first, not methods. Strict drop-in parity for the bridge is
-  planned with the drop-in modules (step 4).
+  provided by the drop-in modules (`dropin/pflag-bridge`, v0.7.0).
 - **Why a sub-package.** Importing std `flag` in pflag cost every binary 2 allocations
   before `main` (the `flag` package's init) and 53 KB. Now `pflag` and `cobra` never link
   std `flag`, and a test gates it. A hook-shaped binary stays at 271 mallocs before
@@ -87,7 +138,7 @@ allocates 5 fewer than upstream (for example `IP` 12 to 7; exact `AllocsPerRun`,
 ## Still missing {#missing}
 
 Tracked in [hamadryad#28](https://github.com/go-hamadryad/hamadryad/issues/28): the
-drop-in modules (step 4); the compile-time tree (step 5, slices S1 and S2 and later;
+compile-time tree (step 5, slices S1 and S2 and later;
 design [#30](https://github.com/go-hamadryad/hamadryad/issues/30)).
 
 ## What v0.4.3 fixes {#v0-4-3}
