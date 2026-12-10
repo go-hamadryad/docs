@@ -1,0 +1,31 @@
+---
+title: "Changelog v0.8 to v0.16.3"
+weight: 45
+---
+
+# Changelog: v0.8.0 to v0.16.3 {#changelog}
+
+Source: the [release notes](https://github.com/go-hamadryad/hamadryad/releases) of each
+tag. Each entry is the release's own title and pull request. **No wall-time speed-up
+over upstream cobra is claimed**: the release notes in this range state no start-up
+figures, and the earlier allocation counts (see [Status](../status/)) are allocations,
+not times.
+
+| Release | Change |
+| --- | --- |
+| [v0.16.3](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.3) | `shellwords`: `TestLinear` asserts a growth ratio, not a wall-clock bound ([#51](https://github.com/go-hamadryad/hamadryad/pull/51)) |
+| [v0.16.2](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.2) | `hamadryad gen`: a refusal names the object that refused ([#50](https://github.com/go-hamadryad/hamadryad/pull/50)); reviewed by 2 independent adversarial AI agents |
+| [v0.16.1](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.1) | `hamadryad gen`: a module-wide lock so two packages of one module take turns ([#49](https://github.com/go-hamadryad/hamadryad/pull/49)) |
+| [v0.16.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.0) | `hamadryad gen`: SIGTERM the process group before SIGKILL; a Job Object on Windows ([#48](https://github.com/go-hamadryad/hamadryad/pull/48)) |
+| [v0.15.1](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.15.1) | `gen` comment, README and help-text tidy ([#46](https://github.com/go-hamadryad/hamadryad/pull/46)); four LOW review findings cleared ([#47](https://github.com/go-hamadryad/hamadryad/pull/47)) |
+| [v0.15.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.15.0) | `gen` always takes the cache-file lock with the directory `flock`; the Windows 128-bit id falls back only on "unsupported" ([#45](https://github.com/go-hamadryad/hamadryad/pull/45)) |
+| [v0.14.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.14.0) | `gen` keeps the lock file out of the package directory ([#44](https://github.com/go-hamadryad/hamadryad/pull/44)) |
+| [v0.13.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.13.0) | `flagtypes`: `Union` follow-ups, a wrapped `Skip` fails closed, the form name once ([#42](https://github.com/go-hamadryad/hamadryad/pull/42)) |
+| [v0.12.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.12.0) | New package `flagtypes`: enum and union flag values for pflag and cobra ([#40](https://github.com/go-hamadryad/hamadryad/pull/40)) |
+| [v0.11.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.11.0) | `hamadryad gen` kills the whole process tree on interrupt and locks with the kernel ([#43](https://github.com/go-hamadryad/hamadryad/pull/43)) |
+| [v0.10.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.10.0) | New package `shellwords`: a POSIX word splitter for cobra's `SetArgs` ([#39](https://github.com/go-hamadryad/hamadryad/pull/39)) |
+| [v0.9.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.9.0) | `cobra` drops its package-level regexp ([#41](https://github.com/go-hamadryad/hamadryad/pull/41)) |
+| [v0.8.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.8.0) | `hamadryad gen` generates for the cobra the CLI actually imports ([#38](https://github.com/go-hamadryad/hamadryad/pull/38)) |
+
+The behaviour of `gen` locking and of `shellwords` and `flagtypes` is described in the
+[repository README](https://github.com/go-hamadryad/hamadryad#readme).
