@@ -3,7 +3,10 @@ title: "Status"
 weight: 40
 ---
 
-# Status: v0.7.0, drop-in modules {#status}
+# Status: v0.16.3 {#status}
+
+What changed from v0.8.0 to v0.16.3 is in the [changelog](../changelog/). The sections
+below describe v0.7.0, the release that added the drop-in modules.
 
 **The purpose is faster start-up of cobra programs.** Hooks and CI tools start thousands
 of times, so what a cobra program builds before it runs your code is paid thousands of
@@ -11,8 +14,8 @@ times.
 
 | | |
 | --- | --- |
-| Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`; only the help and usage text is pre-built, the compile-time tree does not exist yet |
-| Latest release | [v0.7.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.7.0), plus the drop-in modules `dropin/cobra`, `dropin/pflag` and `dropin/pflag-bridge` (same version) and [cobra/doc/v0.1.0](https://github.com/go-hamadryad/hamadryad/releases/tag/cobra%2Fdoc%2Fv0.1.0) |
+| Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`, `shellwords` (a POSIX word splitter for `SetArgs`) and `flagtypes` (enum and union flag values); only the help and usage text is pre-built, the compile-time tree does not exist yet |
+| Latest release | [v0.16.3](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.3). The drop-in modules `dropin/cobra`, `dropin/pflag` and `dropin/pflag-bridge` were last released at [v0.7.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.7.0); `cobra/doc` at [cobra/doc/v0.1.0](https://github.com/go-hamadryad/hamadryad/releases/tag/cobra%2Fdoc%2Fv0.1.0) |
 | Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag` and `.../cobra`) |
 | Licence | BSD-3-Clause, as the fleet's default; the `cobra` files keep their Apache-2.0 headers and `cobra/NOTICE` |
 
