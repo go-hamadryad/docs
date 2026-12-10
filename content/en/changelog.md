@@ -14,7 +14,7 @@ not times.
 | Release | Change |
 | --- | --- |
 | [v0.16.3](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.3) | `shellwords`: `TestLinear` asserts a growth ratio, not a wall-clock bound ([#51](https://github.com/go-hamadryad/hamadryad/pull/51)) |
-| [v0.16.2](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.2) | `hamadryad gen`: a refusal names the object that refused ([#50](https://github.com/go-hamadryad/hamadryad/pull/50)); reviewed by 2 independent adversarial AI agents |
+| [v0.16.2](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.2) | `hamadryad gen`: a refusal names the object that refused ([#50](https://github.com/go-hamadryad/hamadryad/pull/50)); reviewed by 2 adversarial AI agents, all comments posted from the same GitHub account, so their independence is attested by the per-agent comments, not proven by identity |
 | [v0.16.1](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.1) | `hamadryad gen`: a module-wide lock so two packages of one module take turns ([#49](https://github.com/go-hamadryad/hamadryad/pull/49)) |
 | [v0.16.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.0) | `hamadryad gen`: SIGTERM the process group before SIGKILL; a Job Object on Windows ([#48](https://github.com/go-hamadryad/hamadryad/pull/48)) |
 | [v0.15.1](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.15.1) | `gen` comment, README and help-text tidy ([#46](https://github.com/go-hamadryad/hamadryad/pull/46)); four LOW review findings cleared ([#47](https://github.com/go-hamadryad/hamadryad/pull/47)) |
