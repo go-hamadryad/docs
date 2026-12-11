@@ -14,10 +14,10 @@ stays as it is: only the module is substituted, by a `go.mod` `replace` or by ou
 import path. Building the tree at run time remains only as the fallback for what
 cannot be built ahead of time.
 
-> **Status: v0.1.0 ships the flag layer only.** `pflag`, a port of spf13/pflag
-> v1.1.0, exists; the cobra core and the compile-time tree do not. The rest of this
-> page describes the intent. See [Status]({{< relref "status.md" >}}) for what v0.1.0
-> contains.
+> **Status: the latest release is v0.16.3.** `pflag`, a port of spf13/pflag
+> v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2, exist; the compile-time tree
+> does not. The rest of this page describes the intent. See
+> [Status]({{< relref "status.md" >}}) for what v0.16.3 contains.
 
 ## Pages {#pages}
 
@@ -29,7 +29,7 @@ cannot be built ahead of time.
 
 ## Repositories {#repositories}
 
-- [hamadryad](https://github.com/go-hamadryad/hamadryad): the library (v0.1.0: the `pflag` flag layer).
+- [hamadryad](https://github.com/go-hamadryad/hamadryad): the library (v0.16.3: `pflag`, `cobra`, `hamadryad gen`).
 - [brand](https://github.com/go-hamadryad/brand): the logo in every format.
 - [.github](https://github.com/go-hamadryad/.github): the organisation profile.
 - [go-hamadryad.github.io](https://github.com/go-hamadryad/go-hamadryad.github.io): the [landing page](https://go-hamadryad.github.io/).
