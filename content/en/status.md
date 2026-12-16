@@ -3,10 +3,11 @@ title: "Status"
 weight: 40
 ---
 
-# Status: v0.16.3 {#status}
+# Status: v0.18.0 {#status}
 
-What changed from v0.8.0 to v0.16.3 is in the [changelog](../changelog/). The sections
-below describe v0.7.0, the release that added the drop-in modules.
+What changed from v0.8.0 to v0.18.0 is in the [changelog](../changelog/). **Upgrading to
+v0.18.0 is a breaking MINOR: rerun `hamadryad gen`, or your generated test fails.** The
+sections below describe v0.7.0, the release that added the drop-in modules.
 
 **The purpose is faster start-up of cobra programs.** Hooks and CI tools start thousands
 of times, so what a cobra program builds before it runs your code is paid thousands of
@@ -14,8 +15,8 @@ times.
 
 | | |
 | --- | --- |
-| Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`, `shellwords` (a POSIX word splitter for `SetArgs`) and `flagtypes` (enum and union flag values); only the help and usage text is pre-built, the compile-time tree does not exist yet |
-| Latest release | [v0.16.3](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.3). The drop-in modules `dropin/cobra`, `dropin/pflag` and `dropin/pflag-bridge` were last released at [v0.7.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.7.0); `cobra/doc` at [cobra/doc/v0.1.0](https://github.com/go-hamadryad/hamadryad/releases/tag/cobra%2Fdoc%2Fv0.1.0) |
+| Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`, `shellwords` (a POSIX word splitter for `SetArgs`) and `flagtypes` (enum and union flag values); the help and usage text is pre-built, and since v0.18.0 `gen` also records flag plans (slices S1/S2); the full compile-time tree does not exist yet |
+| Latest release | [v0.18.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.18.0). The drop-in modules `dropin/cobra`, `dropin/pflag` and `dropin/pflag-bridge` were last released at [v0.7.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.7.0); `cobra/doc` at [cobra/doc/v0.1.0](https://github.com/go-hamadryad/hamadryad/releases/tag/cobra%2Fdoc%2Fv0.1.0) |
 | Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag` and `.../cobra`) |
 | Licence | BSD-3-Clause, as the fleet's default; the `cobra` files keep their Apache-2.0 headers and `cobra/NOTICE` |
 
@@ -141,7 +142,8 @@ allocates 5 fewer than upstream (for example `IP` 12 to 7; exact `AllocsPerRun`,
 ## Still missing {#missing}
 
 Tracked in [hamadryad#28](https://github.com/go-hamadryad/hamadryad/issues/28): the
-compile-time tree (step 5, slices S1 and S2 and later;
+compile-time tree (step 5; slices S1 and S2, the generated flag plans, shipped in
+v0.18.0, so what is missing is the later slices;
 design [#30](https://github.com/go-hamadryad/hamadryad/issues/30)).
 
 ## What v0.4.3 fixes {#v0-4-3}
@@ -358,4 +360,4 @@ No start-up speed-up was claimed by v0.1.0; v0.3.0 above has the first measureme
 
 The [hamadryad repository](https://github.com/go-hamadryad/hamadryad) is where the
 code lives. What the overview says about a pre-built command tree is still the
-intent of the project; only the help and usage text is pre-built so far.
+intent of the project; so far the help and usage text and, since v0.18.0, the flag plans are pre-built.
