@@ -15,7 +15,7 @@ times.
 
 | | |
 | --- | --- |
-| Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`, `shellwords` (a POSIX word splitter for `SetArgs`) and `flagtypes` (enum and union flag values); only the help and usage text is pre-built, the compile-time tree does not exist yet |
+| Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`, `shellwords` (a POSIX word splitter for `SetArgs`) and `flagtypes` (enum and union flag values); the help and usage text is pre-built, and since v0.18.0 `gen` also records flag plans (slices S1/S2); the full compile-time tree does not exist yet |
 | Latest release | [v0.18.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.18.0). The drop-in modules `dropin/cobra`, `dropin/pflag` and `dropin/pflag-bridge` were last released at [v0.7.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.7.0); `cobra/doc` at [cobra/doc/v0.1.0](https://github.com/go-hamadryad/hamadryad/releases/tag/cobra%2Fdoc%2Fv0.1.0) |
 | Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag` and `.../cobra`) |
 | Licence | BSD-3-Clause, as the fleet's default; the `cobra` files keep their Apache-2.0 headers and `cobra/NOTICE` |
@@ -142,7 +142,8 @@ allocates 5 fewer than upstream (for example `IP` 12 to 7; exact `AllocsPerRun`,
 ## Still missing {#missing}
 
 Tracked in [hamadryad#28](https://github.com/go-hamadryad/hamadryad/issues/28): the
-compile-time tree (step 5, slices S1 and S2 and later;
+compile-time tree (step 5; slices S1 and S2, the generated flag plans, shipped in
+v0.18.0, so what is missing is the later slices;
 design [#30](https://github.com/go-hamadryad/hamadryad/issues/30)).
 
 ## What v0.4.3 fixes {#v0-4-3}

@@ -15,8 +15,8 @@ import path. Building the tree at run time remains only as the fallback for what
 cannot be built ahead of time.
 
 > **Status: the latest release is v0.18.0.** `pflag`, a port of spf13/pflag
-> v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2, exist; the compile-time tree
-> does not. The rest of this page describes the intent. See
+> v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2, exist; the full compile-time
+> tree does not (v0.18.0 adds its first slices, S1/S2, generated flag plans). The rest of this page describes the intent. See
 > [Status]({{< relref "status.md" >}}) for what v0.18.0 contains. **Upgrading to
 > v0.18.0: rerun `hamadryad gen`.**
 
