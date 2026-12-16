@@ -1,9 +1,9 @@
 ---
-title: "Changelog v0.8 to v0.16.3"
+title: "Changelog v0.8 to v0.18.0"
 weight: 45
 ---
 
-# Changelog: v0.8.0 to v0.16.3 {#changelog}
+# Changelog: v0.8.0 to v0.18.0 {#changelog}
 
 Source: the [release notes](https://github.com/go-hamadryad/hamadryad/releases) of each
 tag. Each entry is the release's own title and pull request. **No wall-time speed-up
@@ -11,8 +11,17 @@ over upstream cobra is claimed**: the release notes in this range state no start
 figures, and the earlier allocation counts (see [Status](../status/)) are allocations,
 not times.
 
+**Upgrading to v0.18.0: rerun `hamadryad gen`.** Below v1 a breaking change is a MINOR
+release. The generated tables now hold flag plans and the generated test compares them
+with the live command tree, so it fails until you regenerate. A binary whose tables hold
+no `Plans` behaves exactly as before. The pre-built tables have been on by default since
+v0.17.0; the opt-out is `-tags hamadryad_notables`, and the plans follow the same build
+constraint.
+
 | Release | Change |
 | --- | --- |
+| [v0.18.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.18.0) | Flag plans, slices S1/S2 of the compile-time tree ([#56](https://github.com/go-hamadryad/hamadryad/pull/56)). **Breaking MINOR: rerun `hamadryad gen`.** On the fwimg pilot the `RootCmd` build goes from 111 to 98 allocations and `--help` from 198 to 185. No wall-time verdict: every result is within the A/A floor, about ±2 % |
+| [v0.17.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.17.0) | `gen`: pre-built tables on by default on the default route; `-tags hamadryad_notables` switches them off ([#54](https://github.com/go-hamadryad/hamadryad/pull/54)); README updates ([#52](https://github.com/go-hamadryad/hamadryad/pull/52), [#53](https://github.com/go-hamadryad/hamadryad/pull/53)) |
 | [v0.16.3](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.3) | `shellwords`: `TestLinear` asserts a growth ratio, not a wall-clock bound ([#51](https://github.com/go-hamadryad/hamadryad/pull/51)) |
 | [v0.16.2](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.2) | `hamadryad gen`: a refusal names the object that refused ([#50](https://github.com/go-hamadryad/hamadryad/pull/50)); reviewed by 2 adversarial AI agents, all comments posted from the same GitHub account, so their independence is attested by the per-agent comments, not proven by identity |
 | [v0.16.1](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.1) | `hamadryad gen`: a module-wide lock so two packages of one module take turns ([#49](https://github.com/go-hamadryad/hamadryad/pull/49)) |
