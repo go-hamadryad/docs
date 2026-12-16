@@ -360,4 +360,4 @@ No start-up speed-up was claimed by v0.1.0; v0.3.0 above has the first measureme
 
 The [hamadryad repository](https://github.com/go-hamadryad/hamadryad) is where the
 code lives. What the overview says about a pre-built command tree is still the
-intent of the project; only the help and usage text is pre-built so far.
+intent of the project; so far the help and usage text and, since v0.18.0, the flag plans are pre-built.
