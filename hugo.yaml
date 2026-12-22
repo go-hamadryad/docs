@@ -46,7 +46,7 @@ cascade:
 params:
   docs:
     version: "main"
-  description: "go-hamadryad: hamadryad, a planned drop-in substitute for spf13/cobra whose command tree is built at compile time. Status: v0.1.0 ships the pflag flag layer."
+  description: "go-hamadryad: hamadryad, a planned drop-in substitute for spf13/cobra whose command tree is built at compile time. Status: the latest release is v0.18.0; it ships ports of pflag and cobra and the first slices of the compile-time tree."
   navbar:
     displayTitle: true
     displayLogo: false
@@ -57,8 +57,6 @@ params:
     enable: true
     displayCopyright: false
     displayPoweredBy: false
-  page:
-    width: normal
   editURL:
     enable: true
     base: "https://github.com/go-hamadryad/docs/edit/main/content/en"
