@@ -26,6 +26,7 @@ cannot be built ahead of time.
 | --- | --- |
 | [The name]({{< relref "name.md" >}}) | why a king cobra and a tree-bound nymph, with the sources |
 | [Why]({{< relref "why.md" >}}) | the motivation, and the measurement it starts from |
+| [Design choices]({{< relref "design-choices.md" >}}) | why each design choice was made: the measured ceiling and the comparison table |
 | [Status]({{< relref "status.md" >}}) | what exists, and what does not |
 
 ## Repositories {#repositories}
