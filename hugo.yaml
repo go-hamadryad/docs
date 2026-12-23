@@ -53,6 +53,9 @@ params:
   theme:
     default: system
     displayToggle: true
+  page:
+    # Running text spans the whole column too (default 80ch in the theme).
+    proseWidth: none
   footer:
     enable: true
     displayCopyright: false
