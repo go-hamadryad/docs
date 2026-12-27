@@ -3,11 +3,12 @@ title: "Status"
 weight: 40
 ---
 
-# Status: v0.18.0 {#status}
+# Status: v0.19.0 {#status}
 
-What changed from v0.8.0 to v0.18.0 is in the [changelog](../changelog/). **Upgrading to
-v0.18.0 is a breaking MINOR: rerun `hamadryad gen`, or your generated test fails.** The
-sections below describe v0.7.0, the release that added the drop-in modules.
+What changed from v0.8.0 to v0.19.0 is in the [changelog](../changelog/). **Upgrading to
+v0.18.0 is a breaking MINOR: rerun `hamadryad gen`, or your generated test fails.** Rerun
+it for v0.19.0 too: the generated test hashes `go.mod` and `go.sum`. The sections below
+describe v0.7.0, the release that added the drop-in modules.
 
 **The purpose is faster start-up of cobra programs.** Hooks and CI tools start thousands
 of times, so what a cobra program builds before it runs your code is paid thousands of
@@ -16,7 +17,7 @@ times.
 | | |
 | --- | --- |
 | Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`, `shellwords` (a POSIX word splitter for `SetArgs`) and `flagtypes` (enum and union flag values); the help and usage text is pre-built, and since v0.18.0 `gen` also records flag plans (slices S1/S2); the full compile-time tree does not exist yet |
-| Latest release | [v0.18.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.18.0). The drop-in modules `dropin/cobra`, `dropin/pflag` and `dropin/pflag-bridge` were last released at [v0.7.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.7.0); `cobra/doc` at [cobra/doc/v0.1.0](https://github.com/go-hamadryad/hamadryad/releases/tag/cobra%2Fdoc%2Fv0.1.0) |
+| Latest release | [v0.19.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.19.0). The drop-in modules `dropin/cobra`, `dropin/pflag` and `dropin/pflag-bridge` were last released at [v0.7.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.7.0); `cobra/doc` at [cobra/doc/v0.1.0](https://github.com/go-hamadryad/hamadryad/releases/tag/cobra%2Fdoc%2Fv0.1.0) |
 | Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag` and `.../cobra`) |
 | Licence | BSD-3-Clause, as the fleet's default; the `cobra` files keep their Apache-2.0 headers and `cobra/NOTICE` |
 
@@ -281,6 +282,12 @@ not pre-built. Say so plainly: this is the first slice, not the compile-time tre
 - **The `hamadryad` build tag.** Both generated files carry `//go:build hamadryad`. A
   build without `-tags hamadryad`, or against upstream cobra, is unchanged; build with
   `-tags hamadryad` to use the tables.
+- **Since v0.17.0 and v0.19.0.** The bullet above is how v0.3.0 behaved. Since v0.17.0, a
+  CLI that imports hamadryad's `cobra` by its path gets the tables file on by default
+  (`-tags hamadryad_notables` switches it off). When that CLI does not resolve to
+  hamadryad's `cobra` both with and without `-tags hamadryad`, the file stays opt-in;
+  since v0.19.0 `hamadryad gen` then warns on its stderr, and the file's header records
+  why, with no path of your machine. The drop-in route still needs `-tags hamadryad`.
 - **Staleness is checked by signature, with a live fallback.** At run time each command
   carries a 64-bit signature of everything the default help and usage functions read
   (its text, its children as listed, its flags and their defaults). The table is used
