@@ -1,9 +1,9 @@
 ---
-title: "Changelog v0.8 to v0.18.0"
+title: "Changelog v0.8 to v0.19.0"
 weight: 45
 ---
 
-# Changelog: v0.8.0 to v0.18.0 {#changelog}
+# Changelog: v0.8.0 to v0.19.0 {#changelog}
 
 Source: the [release notes](https://github.com/go-hamadryad/hamadryad/releases) of each
 tag. Each entry is the release's own title and pull request. **No wall-time speed-up
@@ -11,6 +11,9 @@ over upstream cobra is claimed**: the release notes in this range state no start
 figures before v0.18.0 (whose allocation counts and "not measurable" wall time are in
 its row below), and the earlier allocation counts (see [Status](../status/)) are allocations,
 not times.
+
+**Upgrading to v0.19.0: rerun `hamadryad gen`.** The generated test (`-tags hamadryad`)
+hashes `go.mod` and `go.sum`, so the version change alone makes it fail until you do.
 
 **Upgrading to v0.18.0: rerun `hamadryad gen`.** Below v1 a breaking change is a MINOR
 release. The generated tables now hold flag plans and the generated test compares them
@@ -21,6 +24,7 @@ constraint.
 
 | Release | Change |
 | --- | --- |
+| [v0.19.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.19.0) | `gen`: warns on stderr when the tables of a default-route CLI stay opt-in and records why in the file's header, with no machine path; a test covers the tagless default route ([#62](https://github.com/go-hamadryad/hamadryad/pull/62)) |
 | [v0.18.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.18.0) | Flag plans, slices S1/S2 of the compile-time tree ([#56](https://github.com/go-hamadryad/hamadryad/pull/56)). **Breaking MINOR: rerun `hamadryad gen`.** On the fwimg pilot the `RootCmd` build goes from 111 to 98 allocations and `--help` from 198 to 185. No wall-time verdict: "not measurable" (A/A floor 13.9 and 14.3 µs, about 1.4 %; a few single copies read +1.5 to 1.9 % slower, never all three together) |
 | [v0.17.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.17.0) | `gen`: pre-built tables on by default on the default route; `-tags hamadryad_notables` switches them off ([#54](https://github.com/go-hamadryad/hamadryad/pull/54)); README updates ([#52](https://github.com/go-hamadryad/hamadryad/pull/52), [#53](https://github.com/go-hamadryad/hamadryad/pull/53)) |
 | [v0.16.3](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.16.3) | `shellwords`: `TestLinear` asserts a growth ratio, not a wall-clock bound ([#51](https://github.com/go-hamadryad/hamadryad/pull/51)) |
