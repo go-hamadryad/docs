@@ -3,11 +3,11 @@ title: "Status"
 weight: 40
 ---
 
-# Status: v0.19.1 {#status}
+# Status: v0.19.2 {#status}
 
-What changed from v0.8.0 to v0.19.1 is in the [changelog](../changelog/). **Upgrading to
+What changed from v0.8.0 to v0.19.2 is in the [changelog](../changelog/). **Upgrading to
 v0.18.0 is a breaking MINOR: rerun `hamadryad gen`, or your generated test fails.** Rerun
-it for v0.19.1 too: the generated test hashes `go.mod` and `go.sum`. The sections below
+it for v0.19.2 too: the generated test hashes `go.mod` and `go.sum`. The sections below
 describe v0.7.0, the release that added the drop-in modules.
 
 **The purpose is faster start-up of cobra programs.** Hooks and CI tools start thousands
@@ -17,7 +17,7 @@ times.
 | | |
 | --- | --- |
 | Library code | `pflag`, a port of spf13/pflag v1.1.0, and `cobra`, a port of spf13/cobra v1.10.2 onto it, plus `hamadryad gen`, `shellwords` (a POSIX word splitter for `SetArgs`) and `flagtypes` (enum and union flag values); the help and usage text is pre-built, and since v0.18.0 `gen` also records flag plans (slices S1/S2); the full compile-time tree does not exist yet |
-| Latest release | [v0.19.1](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.19.1). The drop-in modules `dropin/cobra`, `dropin/pflag` and `dropin/pflag-bridge` were last released at [v0.7.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.7.0); `cobra/doc` at [cobra/doc/v0.1.0](https://github.com/go-hamadryad/hamadryad/releases/tag/cobra%2Fdoc%2Fv0.1.0) |
+| Latest release | [v0.19.2](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.19.2). The drop-in modules `dropin/cobra`, `dropin/pflag` and `dropin/pflag-bridge` were last released at [v0.7.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.7.0), so they lack the later fixes; `cobra/doc` at [cobra/doc/v0.1.0](https://github.com/go-hamadryad/hamadryad/releases/tag/cobra%2Fdoc%2Fv0.1.0) |
 | Module path | `github.com/go-hamadryad/hamadryad` (import `github.com/go-hamadryad/hamadryad/pflag` and `.../cobra`) |
 | Licence | BSD-3-Clause, as the fleet's default; the `cobra` files keep their Apache-2.0 headers and `cobra/NOTICE` |
 
