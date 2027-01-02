@@ -7,7 +7,7 @@ weight: 40
 
 What changed from v0.8.0 to v0.19.3 is in the [changelog](../changelog/). **Upgrading to
 v0.18.0 is a breaking MINOR: rerun `hamadryad gen`, or your generated test fails.** From
-v0.18.0 or later to v0.19.3 there is nothing to rerun. The sections below
+v0.18.0 or later to v0.19.3 there is nothing to rerun unless that test fails. The sections below
 describe v0.7.0, the release that added the drop-in modules.
 
 **The purpose is faster start-up of cobra programs.** Hooks and CI tools start thousands
