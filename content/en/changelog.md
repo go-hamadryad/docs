@@ -1,9 +1,9 @@
 ---
-title: "Changelog v0.8 to v0.19.2"
+title: "Changelog v0.8 to v0.19.3"
 weight: 45
 ---
 
-# Changelog: v0.8.0 to v0.19.2 {#changelog}
+# Changelog: v0.8.0 to v0.19.3 {#changelog}
 
 Source: the [release notes](https://github.com/go-hamadryad/hamadryad/releases) of each
 tag. Each entry is the release's own title and pull request. **No wall-time speed-up
@@ -12,10 +12,12 @@ figures before v0.18.0 (whose allocation counts and "not measurable" wall time a
 its row below), and the earlier allocation counts (see [Status](../status/)) are allocations,
 not times.
 
-**Upgrading to v0.19.2: rerun `hamadryad gen`.** The generated test (`-tags hamadryad`)
-hashes `go.mod` and `go.sum`, so the version change alone makes it fail until you do.
+**Upgrading to v0.19.3 from v0.18.0 or later: nothing to rerun.** Up to v0.19.2 the
+generated test (`-tags hamadryad`) failed as soon as `go.mod` or `go.sum` had changed, so
+every dependency bump asked for a new `hamadryad gen`. Since v0.19.3 it fails only when
+the tables differ from what your program renders, and then says to rerun `hamadryad gen`.
 
-**The v0.19.1 and v0.19.2 fixes are on the import-path route only.** The drop-in modules
+**The v0.19.1, v0.19.2 and v0.19.3 fixes are on the import-path route only.** The drop-in modules
 used with `replace` were last tagged at v0.7.0 and do not contain them.
 
 **Upgrading to v0.18.0: rerun `hamadryad gen`.** Below v1 a breaking change is a MINOR
@@ -27,6 +29,7 @@ constraint.
 
 | Release | Change |
 | --- | --- |
+| [v0.19.3](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.19.3) | `cobra/gen`: the generated test no longer fails on a dependency bump that leaves the tables right. It still fails on a changed help or usage text, a new or missing command, a new flag or a table of another format. No API change, and nothing changes at run time ([#66](https://github.com/go-hamadryad/hamadryad/pull/66)) |
 | [v0.19.2](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.19.2) | `cobra`: in a command tree that uses a normalize function (`SetGlobalNormalizationFunc`, or `SetNormalizeFunc` on a command's flags), the persistent flags a command inherits could end up under other names than upstream's; such trees now start by the longer path upstream takes, and the others are not affected. No API change. Start-up of programs without a normalize function against v0.19.1 is "not measurable", but 9 of the 12 readings are slower, by up to 6.1 µs out of about 0.9 ms, so a cost of a few microseconds is possible; the cost for programs that use one was not measured. Still different from upstream in rare cases: what `Visit` and `NFlag` report when a normalize function brings two flags to one name ([#65](https://github.com/go-hamadryad/hamadryad/pull/65)) |
 | [v0.19.1](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.19.1) | `pflag`: when two flag sets share a flag (`AddFlagSet`) and one of them renames it with a normalize function, the other set keeps the name it registered, as upstream does; before, it answered to the new name instead. The faulty code dates from the first `pflag` core. No API change. Start-up against v0.19.0 is "not measurable", but `fwimg --help` reads 3 to 7 µs slower in all three copies (noise floor 5.3 µs, out of about 930 µs) ([#64](https://github.com/go-hamadryad/hamadryad/pull/64)) |
 | [v0.19.0](https://github.com/go-hamadryad/hamadryad/releases/tag/v0.19.0) | `gen`: warns on stderr when the tables of a default-route CLI stay opt-in and records why in the file's header, with no machine path; a test covers the tagless default route ([#62](https://github.com/go-hamadryad/hamadryad/pull/62)) |
